@@ -1,0 +1,8 @@
+ChronoSphere is a clean, offline-first world clock for Android.
+
+Features:
+- Save cities across global time zones and check their local time and date at a glance.
+- Interactive time-travel slider (-12h to +12h) to plan meetings across time zones.
+- Real-time Day / Night indicator badges for each city.
+- Home-screen widget for quick time checks.
+- 100% offline with zero internet or location permissions.

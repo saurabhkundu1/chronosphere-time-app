@@ -1,0 +1,1 @@
+Offline world clock with time-travel scrubbing, Day/Night badges, and widget.
