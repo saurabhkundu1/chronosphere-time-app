@@ -3,14 +3,26 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Outer globe ring -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M54,24a30,30 0,1 0,0 60a30,30 0,1 0,0 -60"
         android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="4" />
+        android:strokeWidth="4"
+        android:pathData="M54,27 A27,27 0,1,0 54,81 A27,27 0,1,0 54,27 Z" />
+    <!-- Subtle vertical meridian -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M54,54L54,36M54,54L68,62"
         android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="4" />
+        android:strokeWidth="2.2"
+        android:pathData="M54,27 C45,27 40,39 40,54 C40,69 45,81 54,81 C63,81 68,69 68,54 C68,39 63,27 54,27 Z" />
+    <!-- Rounded clock hands -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="4.2"
+        android:strokeLineCap="round"
+        android:pathData="M54,54 L54,39 M54,54 L65,48" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M54,50.5 A3.5,3.5 0,1,0 54,57.5 A3.5,3.5 0,1,0 54,50.5 Z" />
 </vector>

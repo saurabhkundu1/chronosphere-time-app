@@ -25,9 +25,11 @@ import androidx.core.content.edit
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.card.MaterialCardView
+import com.google.android.material.color.DynamicColors
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -41,19 +43,23 @@ import java.util.TimeZone
 
 class MainActivity : AppCompatActivity() {
     private val preferences by lazy { getSharedPreferences(PREFERENCES, MODE_PRIVATE) }
-    private val viewModel by lazy { WorldClockViewModel(application) }
+    private lateinit var viewModel: WorldClockViewModel
     private val timeViews = linkedMapOf<String, TextView>()
     private val dateViews = linkedMapOf<String, TextView>()
     private val differenceViews = linkedMapOf<String, TextView>()
     private val dayNightViews = linkedMapOf<String, TextView>()
     private var timeOffsetHours: Float = 0.0f
+    private var plannerDialog: AlertDialog? = null
     private lateinit var cityContainer: LinearLayout
     private lateinit var localTimeText: TextView
     private lateinit var localDateText: TextView
     private var updateJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        DynamicColors.applyToActivityIfAvailable(this)
         super.onCreate(savedInstanceState)
+        viewModel = ViewModelProvider(this)[WorldClockViewModel::class.java]
+        timeOffsetHours = savedInstanceState?.getFloat(KEY_TIME_OFFSET_HOURS, 0f) ?: 0f
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
         val mainRoot = findViewById<View>(R.id.mainRoot)
@@ -83,6 +89,9 @@ class MainActivity : AppCompatActivity() {
         val btnResetTimeTravel = findViewById<com.google.android.material.button.MaterialButton>(R.id.btnResetTimeTravel)
         val tvTimeTravelLabel = findViewById<TextView>(R.id.tvTimeTravelLabel)
 
+        sliderTimeOffset?.value = timeOffsetHours
+        updateTimeTravelUI(tvTimeTravelLabel, btnResetTimeTravel)
+
         sliderTimeOffset?.addOnChangeListener { _, value, fromUser ->
             if (fromUser) {
                 timeOffsetHours = value
@@ -109,7 +118,8 @@ class MainActivity : AppCompatActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 while (isActive) {
                     refreshTimes()
-                    delay(1_000)
+                    val now = System.currentTimeMillis()
+                    delay((60_000L - (now % 60_000L)).coerceAtLeast(1_000L))
                 }
             }
         }
@@ -121,8 +131,15 @@ class MainActivity : AppCompatActivity() {
         WorldClockWidgetProvider.refresh(this)
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putFloat(KEY_TIME_OFFSET_HOURS, timeOffsetHours)
+    }
+
     override fun onDestroy() {
         updateJob?.cancel()
+        plannerDialog?.dismiss()
+        plannerDialog = null
         super.onDestroy()
     }
 
@@ -146,7 +163,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun saveCities(cities: List<String>) {
         viewModel.saveCities(cities)
-        renderCities()
     }
 
     private fun renderCities() {
@@ -360,7 +376,7 @@ class MainActivity : AppCompatActivity() {
         val formatter = SimpleDateFormat(timePattern, Locale.getDefault()).apply {
             timeZone = TimeZone.getDefault()
         }
-        var plannerDialog: AlertDialog? = null
+        plannerDialog?.dismiss()
         content.addView(Button(this).apply {
             text = getString(R.string.meeting_work_hours, formatMinuteOfDay(workStart), formatMinuteOfDay(workEnd))
             setOnClickListener {
@@ -453,18 +469,27 @@ class MainActivity : AppCompatActivity() {
                             putExtra(Intent.EXTRA_SUBJECT, getString(R.string.meeting_event_title))
                             putExtra(Intent.EXTRA_TEXT, getString(R.string.meeting_share_text, duration, cityTimes))
                         }
-                        startActivity(Intent.createChooser(share, getString(R.string.meeting_share_chooser)))
+                        runCatching {
+                            startActivity(Intent.createChooser(share, getString(R.string.meeting_share_chooser)))
+                        }.onFailure {
+                            Toast.makeText(this@MainActivity, "No app available to share", Toast.LENGTH_SHORT).show()
+                        }
                     }
                 })
                 content.addView(slot)
             }
         }
-        plannerDialog = AlertDialog.Builder(this)
+        plannerDialog?.dismiss()
+        val dialog = AlertDialog.Builder(this)
             .setTitle("Meeting planner")
             .setView(ScrollView(this).apply { addView(content) })
             .setNegativeButton("Close", null)
             .create()
-        plannerDialog?.show()
+        dialog.setOnDismissListener {
+            if (plannerDialog === dialog) plannerDialog = null
+        }
+        plannerDialog = dialog
+        dialog.show()
     }
 
     private fun showWorkHoursPicker(onSaved: () -> Unit) {
@@ -571,6 +596,7 @@ class MainActivity : AppCompatActivity() {
     companion object {
         const val PREFERENCES = "world_clock_preferences"
         const val KEY_CITIES = "saved_time_zones"
+        private const val KEY_TIME_OFFSET_HOURS = "time_offset_hours"
         private const val KEY_WORK_START = "meeting_work_start"
         private const val KEY_WORK_END = "meeting_work_end"
         private const val KEY_MEETING_DURATION = "meeting_duration"

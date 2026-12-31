@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.WorldClockApp" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/chrono_accent</item>
+        <item name="colorOnPrimary">#003351</item>
+        <item name="colorPrimaryContainer">#0F4A73</item>
+        <item name="colorOnPrimaryContainer">#D3E4FF</item>
+        <item name="colorSecondary">@color/chrono_accent</item>
+        <item name="colorOnSecondary">#003351</item>
+        <item name="colorSecondaryContainer">#263B50</item>
+        <item name="colorOnSecondaryContainer">#D5E4F7</item>
+        <item name="colorSurface">@color/chrono_background</item>
+        <item name="colorSurfaceContainer">@color/chrono_surface</item>
+        <item name="colorSurfaceContainerHigh">#1F3042</item>
+        <item name="colorOnSurface">@color/chrono_text</item>
+        <item name="colorOnSurfaceVariant">@color/chrono_muted</item>
+        <item name="colorOutlineVariant">@color/chrono_card_stroke</item>
+        <item name="android:windowBackground">@color/chrono_background</item>
+    </style>
+</resources>

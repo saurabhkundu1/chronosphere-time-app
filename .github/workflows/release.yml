@@ -50,7 +50,7 @@ jobs:
           VERSION_CODE="$(sed -n 's/^[[:space:]]*versionCode = \([0-9][0-9]*\).*/\1/p' app/build.gradle.kts | head -n 1)"
           [[ "$RELEASE_TAG" == "v$VERSION_NAME" && -n "$VERSION_CODE" ]]
           chmod +x ./gradlew
-          ./gradlew --no-daemon :app:assembleRelease
+          ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleRelease
 
       - name: Sign, publish, and dispatch
         working-directory: WorldClockApp

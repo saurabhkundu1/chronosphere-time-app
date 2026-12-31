@@ -1,13 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.WorldClockApp" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <item name="colorPrimary">#173B5C</item>
-        <item name="colorPrimaryVariant">#102D46</item>
-        <item name="colorOnPrimary">#ffffff</item>
-        <item name="colorSecondary">#1976A7</item>
-        <item name="colorOnSecondary">#ffffff</item>
-        <item name="android:statusBarColor">#102D46</item>
-        <item name="android:windowLightStatusBar">false</item>
+    <style name="Theme.WorldClockApp" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/chrono_hero</item>
+        <item name="colorOnPrimary">@color/chrono_hero_text</item>
+        <item name="colorPrimaryContainer">#D3E4FF</item>
+        <item name="colorOnPrimaryContainer">#001C38</item>
+        <item name="colorSecondary">@color/chrono_accent</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorSecondaryContainer">#D5E4F7</item>
+        <item name="colorOnSecondaryContainer">#0E1D2D</item>
+        <item name="colorSurface">@color/chrono_background</item>
+        <item name="colorSurfaceContainer">@color/chrono_surface</item>
+        <item name="colorSurfaceContainerHigh">#E5ECF4</item>
+        <item name="colorOnSurface">@color/chrono_text</item>
+        <item name="colorOnSurfaceVariant">@color/chrono_muted</item>
+        <item name="colorOutlineVariant">@color/chrono_card_stroke</item>
         <item name="android:windowBackground">@color/chrono_background</item>
     </style>
 </resources>

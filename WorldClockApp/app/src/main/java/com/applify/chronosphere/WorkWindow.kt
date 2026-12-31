@@ -22,8 +22,11 @@ internal fun isWorkingTime(
     val local = Calendar.getInstance(zone).apply { timeInMillis = timestamp }
     val minutes = local.get(Calendar.HOUR_OF_DAY) * 60 + local.get(Calendar.MINUTE)
     val overnight = workEnd < workStart
-    val inWindow = if (overnight) minutes >= workStart || minutes + duration <= workEnd
-    else minutes >= workStart && minutes + duration <= workEnd
+    val inWindow = if (overnight) {
+        (minutes >= workStart && minutes + duration <= 1440 + workEnd) || (minutes + duration <= workEnd)
+    } else {
+        minutes >= workStart && minutes + duration <= workEnd
+    }
     if (!inWindow) return false
     if (overnight && minutes + duration <= workEnd) local.add(Calendar.DAY_OF_MONTH, -1)
     return local.get(Calendar.DAY_OF_WEEK) in workDays
